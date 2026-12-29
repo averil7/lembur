@@ -3,179 +3,452 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kalkulator Lembur</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Hitung Lembur</title>
+<meta name="description" content="Hitung upah lembur dari gaji pokok, tanggal, dan jumlah jam. Rincian tiap jam terlihat jelas.">
+<meta name="theme-color" content="#0f4650">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f4650'/%3E%3Cpath d='M6 16h5v9H6z' fill='%23f3b33d'/%3E%3Cpath d='M13.500 10h5v15h-5zM21 10h5v15h-5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef0fb;--card:#fff;--ink:#171a3d;--mute:#626689;--line:#dfe1f2;--brand:#4b45d1;--lamp:#ffc247;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#10122b;--card:#1a1d40;--ink:#f0f1ff;--mute:#a4a8d0;--line:#303461;--brand:#8b86ff;color-scheme:dark}}
+:root{
+  --page:#e8eff0; --paper:#fff; --ink:#0d2b31; --mute:#4f6a70; --line:#cbd9db;
+  --petrol:#0f4650; --on-petrol:#fff; --petrol-mute:#b5d0d4;
+  --lamp:#f3b33d; --red:#c92a35; --hatch:#a9bcc0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#0b2126; --paper:#133138; --ink:#ecf5f6; --mute:#a3bec3; --line:#2b4d55;
+  --petrol:#2f8493; --on-petrol:#fff; --petrol-mute:#e0f0f2;
+  --lamp:#f3b33d; --red:#ff7d80; --hatch:#5b7b82;
+  color-scheme:dark;
+}}
 *{box-sizing:border-box;margin:0}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:32px 16px 140px;line-height:1.5;font-variant-numeric:tabular-nums}
-main{max-width:920px;margin:auto}
-h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.03em;line-height:1.1}
-h2{font-size:1.15rem}
-p{color:var(--mute)}
-section{background:var(--card);border-radius:20px;padding:24px;margin-top:24px}
-label{font-weight:600;display:block;margin-bottom:8px}
-input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;width:100%}
-button{cursor:pointer;font-weight:600;width:auto}
-:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-.gaji{display:flex;gap:10px}
-.gaji input{font-size:1.5rem;font-weight:800}
-.primary{background:var(--brand);border-color:var(--brand);color:#fff;padding:10px 22px}
-#rate{margin-top:10px}
-.row{display:grid;grid-template-columns:1.4fr .8fr 1.3fr .7fr 1.2fr 44px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.head{font-size:.85rem;font-weight:600;color:var(--mute);margin-top:12px}
-.upah{font-weight:800;text-align:right}
-.upah small{display:block;font-weight:400;color:var(--mute);font-size:.75rem}
-.del{padding:8px 0;width:44px}
-.lbl{display:none}
-.rules{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;font-size:.9rem}
-.rules label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}
-.rules input[type=number]{width:70px;padding:6px 8px}
-.rules input[type=checkbox]{width:auto}
-#add{margin-top:16px;width:100%;border:2px dashed var(--brand);color:var(--brand);background:none}
-footer{position:fixed;left:12px;right:12px;bottom:12px;max-width:920px;margin:auto;background:#171a3d;color:#fff;border:1px solid #3a3f78;border-radius:18px;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
-footer strong{font-size:clamp(1.6rem,6vw,2.2rem);color:var(--lamp)}
 [hidden]{display:none!important}
-@media (max-width:700px){
-.head{display:none}
-.row{grid-template-columns:1fr 1fr}
-.lbl{display:block;font-size:.75rem;color:var(--mute)}
-.upah{text-align:left}
-.del{justify-self:end}
+body{font-family:Archivo,system-ui,sans-serif;font-size:1rem;line-height:1.5;background:var(--page);color:var(--ink);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.wrap{max-width:1080px;margin:auto;padding:40px 24px 64px}
+
+h1{font-size:clamp(2.25rem,6vw,3.5rem);font-weight:850;font-stretch:75%;line-height:1;letter-spacing:-.01em}
+h2{font-size:1.375rem;font-weight:750;font-stretch:88%;line-height:1.2}
+.lead{color:var(--mute);margin-top:10px;max-width:56ch}
+
+/* Gaji */
+.gaji{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
+.gaji label{display:block;font-weight:650;margin-bottom:6px}
+.uang{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:0 16px;width:min(320px,100%)}
+.uang:focus-within{outline:3px solid var(--lamp);outline-offset:2px}
+.uang span{color:var(--mute);font-weight:650}
+.uang input{border:0;background:none;outline:0;width:100%;min-width:0;height:56px;font-size:1.625rem;font-weight:750;font-stretch:88%}
+.gaji>div:first-child{flex:0 1 320px}
+.utama{height:60px;padding:0 24px;border:0;border-radius:8px;background:var(--petrol);color:var(--on-petrol);font-weight:700}
+.perjam{min-height:60px;display:flex;flex-direction:column;justify-content:center;color:var(--mute)}
+.perjam b{color:var(--ink);font-size:1.25rem}
+.galat{color:var(--red);font-weight:600;flex-basis:100%}
+
+.uang input::placeholder{color:var(--mute);opacity:.55}
+
+/* Contoh, tampil sebelum mulai */
+.contoh{margin-top:56px;border-top:1px solid var(--line);padding-top:24px;max-width:640px}
+.contoh>div{margin-top:20px}
+.contoh .balok{margin-top:8px}
+
+/* Dua kolom */
+.kerja{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;margin-top:44px;align-items:start}
+.petunjuk{color:var(--mute);margin-top:4px}
+
+/* Entri */
+#rows{list-style:none;padding:0;margin-top:16px;border-top:1px solid var(--line)}
+.entri{display:grid;grid-template-columns:88px minmax(0,1fr);gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
+.kalender{position:relative;align-self:start;background:var(--paper);border:1px solid var(--line);border-top:8px solid var(--petrol);border-radius:4px;text-align:center;padding:6px 4px 8px;line-height:1.2;font-size:.875rem}
+.kalender b{display:block;font-size:2.75rem;font-weight:850;font-stretch:70%;line-height:1}
+.kalender span{display:block}
+.kalender .bln{color:var(--mute)}
+.libur .kalender{border-top-color:var(--red)}
+.libur .kalender b,.libur .kalender .hari{color:var(--red)}
+.kalender:focus-within{outline:3px solid var(--lamp);outline-offset:2px}
+.kalender:hover{border-color:var(--mute)}
+.libur .kalender:hover,.libur .kalender{border-top-color:var(--red)}
+.tgl{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.tgl::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.atur{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.stepper{display:flex;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;height:44px}
+.stepper button{width:44px;height:42px;border:0;background:none;font-size:1.375rem;line-height:1;border-radius:7px}
+.stepper button:hover,.hapus:hover{background:var(--page)}
+.stepper input{width:3ch;border:0;background:none;text-align:right;font-weight:750;font-size:1.125rem;height:100%;padding:0}
+.stepper label{padding:0 4px 0 6px;color:var(--mute)}
+.jenis{display:flex;border:1px solid var(--line);border-radius:8px;height:44px;background:var(--paper);padding:3px}
+.jenis label{position:relative;display:flex;cursor:pointer}
+.jenis input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.jenis span{display:flex;align-items:center;padding:0 14px;border-radius:5px;color:var(--mute)}
+.jenis input:checked+span{background:var(--petrol);color:var(--on-petrol);font-weight:650}
+.jenis input[value=libur]:checked+span{background:#c92a35;color:#fff}
+.jenis input:focus-visible+span{outline:3px solid var(--lamp);outline-offset:2px}
+.hapus{margin-left:auto;width:44px;height:44px;border:0;background:none;border-radius:8px;color:var(--mute);display:grid;place-items:center}
+.hasil{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:14px}
+.balok{display:flex;align-items:flex-end;gap:3px;height:40px;flex:1;min-width:0}
+.balok i{flex:1 1 0;max-width:48px;min-width:3px;height:40px;border-radius:3px;background:var(--petrol);color:var(--on-petrol);font-style:normal;font-size:.8125rem;font-weight:650;display:grid;place-items:center;overflow:hidden}
+.balok .satu{height:30px;background:var(--lamp);color:#2b1d00}
+.libur .balok i{background:#c92a35;color:#fff}
+.balok .rehat{background:repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 7px);border:1px solid var(--hatch);height:30px}
+.upah{font-size:1.375rem;font-weight:800;font-stretch:88%;line-height:1.1;white-space:nowrap}
+.ket{color:var(--mute);font-size:.9375rem;margin-top:8px}
+#add{width:100%;height:56px;margin-top:20px;border:2px dashed var(--petrol);border-radius:8px;background:none;font-weight:700}
+#add:hover{background:var(--paper)}
+
+/* Ringkasan */
+.sisi{position:sticky;top:24px}
+.total{background:var(--petrol);color:var(--on-petrol);border-radius:8px;padding:22px 24px 20px}
+.total strong{display:block;font-size:2.75rem;font-weight:850;font-stretch:70%;line-height:1.1;margin:2px 0 14px;overflow-wrap:anywhere}
+.total dl{border-top:1px solid #ffffff40;padding-top:12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.total dt{color:var(--petrol-mute)}
+.total dd{text-align:right;font-weight:650}
+.aksi{display:flex;gap:8px;margin-top:12px}
+.aksi button{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-weight:650}
+.aksi button:hover{border-color:var(--mute)}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+summary{font-weight:700;cursor:pointer;padding:4px 0}
+.aturan{display:grid;gap:14px;margin-top:10px}
+.aturan label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;cursor:pointer}
+.aturan input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--petrol)}
+.aturan small{display:block;font-size:.875rem;color:var(--mute)}
+.aturan .batas{display:flex;align-items:center;gap:8px;margin-left:32px}
+.batas input{width:64px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--paper);text-align:center;font-weight:700}
+.privasi{color:var(--mute);font-size:.875rem;margin-top:16px}
+
+#pesan{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d2b31;color:#fff;border:1px solid #4f6a70;border-radius:8px;padding:8px 8px 8px 18px;min-height:52px;display:flex;align-items:center;gap:14px;z-index:5;width:max-content;max-width:calc(100% - 32px)}
+#pesan button{height:36px;padding:0 12px;border:0;border-radius:6px;background:var(--lamp);color:#2b1d00;font-weight:700}
+#bar{display:none}
+
+@media (max-width:860px){
+  .wrap{padding:28px 16px 112px}
+  .kerja{grid-template-columns:minmax(0,1fr);gap:32px}
+  .sisi{position:static}
+  #bar{display:flex;position:fixed;inset:auto 0 0;background:#0f4650;color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;z-index:4}
+  #bar b{font-size:1.75rem;font-weight:850;font-stretch:75%;line-height:1}
+  #pesan{bottom:80px}
+}
+@media (max-width:560px){
+  .entri{grid-template-columns:72px minmax(0,1fr);gap:14px}
+  .kalender b{font-size:2.25rem}
+  .atur{gap:8px}
+  .hapus{order:1}
+  .jenis{order:2;flex:1 0 100%}
+  .jenis label{flex:1}
+  .jenis span{flex:1;justify-content:center}
+  .hasil{flex-direction:column;align-items:stretch;gap:10px}
+  .balok{flex:none}
+  .utama,.uang{width:100%}
+  .gaji>div:first-child{flex-basis:100%}
 }
 </style>
 </head>
 <body>
-<main>
-  <h1>Kalkulator Lembur</h1>
-  <p>Isi gaji pokok, lalu catat lemburmu satu per satu.</p>
-
-  <section>
-    <label for="gaji">Gaji pokok per bulan (Rp)</label>
-    <form class="gaji" id="form">
-      <input id="gaji" inputmode="numeric" placeholder="5.000.000" autocomplete="off" required>
-      <button class="primary">Lanjut</button>
+<div class="wrap">
+  <header>
+    <h1>Hitung lembur</h1>
+    <p class="lead">Masukkan gaji pokok, lalu catat tanggal dan jam lembur. Upahnya langsung terhitung.</p>
+    <form class="gaji" id="form" novalidate>
+      <div>
+        <label for="gaji">Gaji pokok per bulan</label>
+        <div class="uang"><span>Rp</span><input id="gaji" inputmode="numeric" placeholder="5.000.000" autocomplete="off" aria-describedby="galat"></div>
+      </div>
+      <button class="utama" id="mulai">Mulai catat lembur</button>
+      <p class="perjam" id="perjam" hidden>Upah per jam (gaji ÷ 173) <b id="rate"></b></p>
+      <p class="galat" id="galat" role="alert" hidden>Isi gaji pokok dulu, misalnya 5.000.000.</p>
     </form>
-    <p id="rate" aria-live="polite">Upah per jam dihitung dari gaji pokok ÷ 173.</p>
-  </section>
+  </header>
 
-  <section id="tabel" hidden>
-    <h2>Daftar lembur</h2>
-    <p>Isi jam sesuai kolom Total di form lembur. Hari biasa: jam pertama ×1,5, berikutnya ×2. Weekend dan tanggal merah: semua jam ×2.</p>
-    <div class="rules">
-      <label>Potong istirahat 1 jam jika lembur hari biasa ≥ <input type="number" id="batas" min="0" step="0.5" value="3"> jam (0 = nonaktif)</label>
-      <label><input type="checkbox" id="bulat" checked> Bulatkan ke atas per jam penuh</label>
+  <section class="contoh" id="contoh" aria-labelledby="judulContoh">
+    <h2 id="judulContoh">Cara hitungnya</h2>
+    <div>
+      <b>Hari biasa, lembur 5 jam</b>
+      <div class="balok" id="c1" aria-hidden="true"></div>
+      <p class="ket">Jam pertama 1,5 kali upah per jam, berikutnya 2 kali. Kotak bergaris adalah istirahat yang tidak dibayar.</p>
     </div>
-    <div class="row head"><span>Tanggal</span><span>Hari</span><span>Jenis hari</span><span>Jam</span><span class="upah">Upah</span><span></span></div>
-    <div id="rows"></div>
-    <button id="add">+ Tambah lembur</button>
+    <div class="libur">
+      <b>Weekend atau tanggal merah, lembur 7 jam</b>
+      <div class="balok" id="c2" aria-hidden="true"></div>
+      <p class="ket">Semua jam 2 kali upah per jam, tanpa potongan istirahat.</p>
+    </div>
   </section>
-</main>
 
-<footer id="total" hidden>
-  <span id="ringkas"></span>
-  <strong id="jumlah" aria-live="polite">Rp0</strong>
-</footer>
+  <main class="kerja" id="kerja" hidden>
+    <section aria-labelledby="judul">
+      <h2 id="judul">Catatan lembur</h2>
+      <p class="petunjuk">Ketuk kalender untuk mengganti tanggal. Setengah jam ditulis 2,5.</p>
+      <ul id="rows"></ul>
+      <button id="add" type="button">+ Tambah lembur</button>
+    </section>
+
+    <aside class="sisi" aria-label="Ringkasan">
+      <div class="total">
+        <span>Total upah lembur</span>
+        <strong id="jumlah" aria-live="polite">Rp0</strong>
+        <dl>
+          <dt id="k1"></dt><dd id="n1"></dd>
+          <dt id="k2"></dt><dd id="n2"></dd>
+        </dl>
+      </div>
+      <div class="aksi">
+        <button type="button" id="salin">Salin rincian</button>
+        <button type="button" id="kosong">Hapus semua</button>
+      </div>
+      <details>
+        <summary>Aturan hitungan</summary>
+        <div class="aturan">
+          <p><small>Hari biasa: jam pertama 1,5×, berikutnya 2×. Weekend dan tanggal merah: semua jam 2×.</small></p>
+          <label><input type="checkbox" id="rehat" checked><span>Potong istirahat 1 jam<small>Hanya di hari biasa.</small></span></label>
+          <div class="batas"><label for="batas" style="display:inline">Mulai dari</label><input id="batas" inputmode="decimal" value="3"> jam</div>
+          <label><input type="checkbox" id="bulat" checked><span>Bulatkan ke atas<small>2,5 jam dibayar 3 jam.</small></span></label>
+        </div>
+      </details>
+      <p class="privasi">Data hanya tersimpan di browser ini, tidak dikirim ke mana pun.</p>
+    </aside>
+  </main>
+</div>
+
+<div id="bar" hidden><span id="barKet"></span><b id="barTotal"></b></div>
+<div id="pesan" role="status" hidden><span></span><button type="button">Urungkan</button></div>
+
+<template id="tpl">
+  <li class="entri">
+    <div class="kalender">
+      <span class="hari"></span><b class="angka"></b><span class="bln"></span>
+      <input type="date" class="tgl" aria-label="Tanggal lembur">
+    </div>
+    <div>
+      <div class="atur">
+        <div class="stepper">
+          <button type="button" class="kurang" aria-label="Kurangi 1 jam">−</button>
+          <input class="jam" inputmode="decimal" placeholder="0" autocomplete="off"><label>jam</label>
+          <button type="button" class="tambah" aria-label="Tambah 1 jam">+</button>
+        </div>
+        <div class="jenis" role="radiogroup" aria-label="Jenis hari">
+          <label><input type="radio" value="biasa"><span>Hari biasa</span></label>
+          <label><input type="radio" value="libur"><span>Libur</span></label>
+        </div>
+        <button type="button" class="hapus" aria-label="Hapus lembur ini"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+      </div>
+      <div class="hasil"><div class="balok" aria-hidden="true"></div><div class="upah"></div></div>
+      <p class="ket"></p>
+    </div>
+  </li>
+</template>
 
 <script>
 const $ = s => document.querySelector(s);
-const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
-const KEY = 'lembur-v1';
-let gaji = 0;
+const angka = n => n.toLocaleString('id-ID');
+const rp = n => 'Rp' + angka(Math.round(n));
+const baca = v => { const n = parseFloat(String(v).replace(',', '.')); return n > 0 ? Math.min(n, 24) : 0; };
+const tanggal = t => t ? new Date(t + 'T00:00') : null;
+const KEY = 'lembur-v1'; // format data sama dengan versi sebelumnya
+let gaji = 0, idBaris = 0, timer;
 
+/* ---------- Rumus ---------- */
 function kali(jam, libur) {
   if (libur) return jam * 2;
   return Math.min(jam, 1) * 1.5 + Math.max(jam - 1, 0) * 2;
 }
-
-function jamBayar(jam, libur) {
-  let x = jam;
-  const batas = parseFloat($('#batas').value) || 0;
-  if (!libur && batas > 0 && x >= batas) x -= 1;
-  if ($('#bulat').checked) x = Math.ceil(x - 1e-9);
-  return Math.max(x, 0);
+function hitungJam(jam, libur) {
+  const batas = $('#rehat').checked ? baca($('#batas').value) : 0;
+  const rehat = !libur && batas > 0 && jam >= batas ? Math.min(1, jam) : 0;
+  let bayar = jam - rehat;
+  if ($('#bulat').checked) bayar = Math.ceil(bayar - 1e-9);
+  return { rehat, bayar: Math.max(bayar, 0) };
 }
 
+/* ---------- Tampilan ---------- */
+function gambarBalok(el, bayar, libur, rehat) {
+  el.replaceChildren();
+  for (let i = 0; i < bayar; i++) {
+    const b = document.createElement('i');
+    const satu = !libur && i === 0;
+    if (satu) b.className = 'satu';
+    const lebar = Math.min(1, bayar - i);
+    b.style.flexGrow = lebar;
+    b.style.maxWidth = 48 * lebar + 'px';
+    if (bayar <= 9 && lebar > .7) b.textContent = satu ? '1,5×' : '2×';
+    el.append(b);
+  }
+  if (rehat) {
+    const b = document.createElement('i');
+    b.className = 'rehat';
+    el.append(b);
+  }
+}
+function jelaskan(jam, bayar, rehat) {
+  if (!jam) return 'Isi jumlah jam lembur.';
+  const sisa = jam - rehat;
+  let t = angka(jam) + ' jam';
+  if (rehat) t += ' dikurangi 1 jam istirahat';
+  if (bayar !== sisa) t += (rehat ? ',' : '') + ' dibulatkan ke atas';
+  return t + (rehat || bayar !== sisa ? ', dibayar ' + angka(bayar) + ' jam.' : ' dibayar penuh.');
+}
+function ambil() {
+  return [...document.querySelectorAll('.entri')].map(r => ({
+    r, tgl: r.querySelector('.tgl').value,
+    libur: r.querySelector('[value=libur]').checked,
+    jam: r.querySelector('.jam').value
+  }));
+}
 function hitung() {
-  let total = 0, jamTotal = 0;
-  const data = [];
-  document.querySelectorAll('#rows .row').forEach(r => {
-    const tgl = r.querySelector('.tgl').value;
-    const libur = r.querySelector('.jenis').value === 'libur';
-    const jam = Math.min(Math.max(parseFloat(r.querySelector('.jam').value) || 0, 0), 24);
-    const jb = jamBayar(jam, libur);
-    const f = kali(jb, libur);
-    const upah = gaji / 173 * f;
-    r.querySelector('.hari').textContent = tgl ? new Date(tgl + 'T00:00').toLocaleDateString('id-ID', {weekday: 'long'}) : '-';
-    r.querySelector('.nilai').textContent = rp(upah);
-    r.querySelector('small').textContent = jb.toLocaleString('id-ID') + ' jam dibayar · ×' + f.toLocaleString('id-ID');
-    total += upah;
-    jamTotal += jam;
-    data.push({tgl, libur, jam: r.querySelector('.jam').value});
+  const jml = { biasa: [0, 0], libur: [0, 0] };
+  const semua = ambil();
+  semua.forEach(({ r, tgl, libur, jam }) => {
+    const j = baca(jam), { rehat, bayar } = hitungJam(j, libur);
+    const upah = gaji / 173 * kali(bayar, libur);
+    const d = tanggal(tgl);
+    r.classList.toggle('libur', libur);
+    r.querySelector('.hari').textContent = d ? d.toLocaleDateString('id-ID', { weekday: 'long' }) : 'Pilih';
+    r.querySelector('.angka').textContent = d ? d.getDate() : '?';
+    r.querySelector('.bln').textContent = d ? d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) : 'tanggal';
+    r.querySelector('.upah').textContent = rp(upah);
+    r.querySelector('.ket').textContent = jelaskan(j, bayar, rehat);
+    gambarBalok(r.querySelector('.balok'), bayar, libur, rehat);
+    const k = jml[libur ? 'libur' : 'biasa'];
+    k[0] += bayar; k[1] += upah;
   });
-  $('#jumlah').textContent = rp(total);
-  $('#ringkas').textContent = 'Total ' + jamTotal.toLocaleString('id-ID') + ' jam dari ' + data.length + ' lembur';
-  try { localStorage.setItem(KEY, JSON.stringify({gaji, data, batas: $('#batas').value, bulat: $('#bulat').checked})); } catch (e) {}
+  const total = rp(jml.biasa[1] + jml.libur[1]);
+  $('#jumlah').textContent = $('#barTotal').textContent = total;
+  $('#barKet').textContent = 'Total ' + semua.length + ' lembur';
+  $('#k1').textContent = 'Hari biasa, ' + angka(jml.biasa[0]) + ' jam dibayar';
+  $('#k2').textContent = 'Libur, ' + angka(jml.libur[0]) + ' jam dibayar';
+  $('#n1').textContent = rp(jml.biasa[1]);
+  $('#n2').textContent = rp(jml.libur[1]);
+  $('#salin').disabled = $('#kosong').disabled = !semua.length;
+  $('#batas').disabled = !$('#rehat').checked;
+  simpan(semua);
+}
+function simpan(semua) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      gaji, data: semua.map(({ tgl, libur, jam }) => ({ tgl, libur, jam: jam.replace(',', '.') })),
+      batas: $('#rehat').checked ? $('#batas').value.replace(',', '.') : '0',
+      bulat: $('#bulat').checked
+    }));
+  } catch (e) {}
 }
 
-function tambah(d = {}) {
-  const r = document.createElement('div');
-  r.className = 'row';
-  r.innerHTML = `
-    <div><span class="lbl">Tanggal</span><input type="date" class="tgl" aria-label="Tanggal"></div>
-    <div><span class="lbl">Hari</span><b class="hari">-</b></div>
-    <div><span class="lbl">Jenis hari</span><select class="jenis" aria-label="Jenis hari">
-      <option value="biasa">Hari biasa</option><option value="libur">Weekend / merah</option></select></div>
-    <div><span class="lbl">Jam</span><input type="number" class="jam" min="0" max="24" step="0.5" placeholder="0" aria-label="Jumlah jam"></div>
-    <div class="upah"><span class="nilai"></span><small></small></div>
-    <button class="del" aria-label="Hapus lembur">✕</button>`;
-  const tgl = r.querySelector('.tgl'), jenis = r.querySelector('.jenis');
+/* ---------- Entri ---------- */
+function hariIni() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+const akhirPekan = t => { const d = tanggal(t); return !!d && d.getDay() % 6 === 0; };
+
+function buatEntri(d) {
+  const r = $('#tpl').content.firstElementChild.cloneNode(true);
+  const tgl = r.querySelector('.tgl'), jam = r.querySelector('.jam');
+  const id = ++idBaris;
+  jam.id = 'jam' + id;
+  r.querySelector('.stepper label').htmlFor = jam.id;
+  r.querySelectorAll('[type=radio]').forEach(x => { x.name = 'jenis' + id; x.checked = (x.value === 'libur') === !!d.libur; });
   tgl.value = d.tgl || '';
-  jenis.value = d.libur ? 'libur' : 'biasa';
-  r.querySelector('.jam').value = d.jam || '';
+  jam.value = d.jam ? String(d.jam).replace('.', ',') : '';
+  tgl.addEventListener('click', () => { try { tgl.showPicker(); } catch (e) {} });
   tgl.addEventListener('change', () => {
-    const h = new Date(tgl.value + 'T00:00').getDay();
-    jenis.value = h === 0 || h === 6 ? 'libur' : 'biasa';
+    r.querySelector(akhirPekan(tgl.value) ? '[value=libur]' : '[value=biasa]').checked = true;
     hitung();
   });
-  r.addEventListener('input', hitung);
-  r.querySelector('.del').onclick = () => { r.remove(); hitung(); };
+  const geser = n => { const v = Math.min(24, Math.max(0, baca(jam.value) + n)); jam.value = v ? angka(v) : ''; hitung(); };
+  r.querySelector('.kurang').onclick = () => geser(-1);
+  r.querySelector('.tambah').onclick = () => geser(1);
+  jam.addEventListener('input', hitung);
+  jam.addEventListener('blur', () => { const v = baca(jam.value); jam.value = v ? angka(v) : ''; hitung(); });
+  r.querySelector('.jenis').addEventListener('change', hitung);
+  r.querySelector('.hapus').onclick = () => {
+    const sebelum = r.nextSibling;
+    r.remove(); hitung(); $('#add').focus({ preventScroll: true });
+    pesan('Lembur dihapus.', () => { $('#rows').insertBefore(r, sebelum && sebelum.isConnected ? sebelum : null); hitung(); });
+  };
   $('#rows').append(r);
+  return r;
+}
+function pesan(teks, urung) {
+  const p = $('#pesan');
+  p.querySelector('span').textContent = teks;
+  const b = p.querySelector('button');
+  b.hidden = !urung;
+  b.onclick = () => { urung(); p.hidden = true; };
+  p.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { p.hidden = true; }, 6000);
 }
 
+/* ---------- Gaji ---------- */
 function setGaji(n) {
   gaji = n;
-  $('#gaji').value = n ? n.toLocaleString('id-ID') : '';
-  $('#rate').textContent = n ? 'Upah per jam: ' + rp(n / 173) : 'Upah per jam dihitung dari gaji pokok ÷ 173.';
+  $('#gaji').value = n ? angka(n) : '';
+  $('#rate').textContent = rp(n / 173);
 }
-
 function buka() {
-  $('#tabel').hidden = $('#total').hidden = false;
-  if (!$('#rows').children.length) tambah();
+  $('#kerja').hidden = $('#bar').hidden = $('#perjam').hidden = false;
+  $('#mulai').hidden = $('#contoh').hidden = true;
 }
-
 $('#gaji').addEventListener('input', e => {
-  setGaji(Number(e.target.value.replace(/\D/g, '')));
-  if (!$('#tabel').hidden) hitung();
+  const el = e.target;
+  const kanan = el.value.slice(el.selectionStart).replace(/\D/g, '').length; // jaga posisi kursor
+  setGaji(Number(el.value.replace(/\D/g, '').slice(0, 12)));
+  let p = el.value.length;
+  for (let k = kanan; p > 0 && k > 0; p--) if (/\d/.test(el.value[p - 1])) k--;
+  el.setSelectionRange(p, p);
+  if (gaji) $('#galat').hidden = true;
+  if (!$('#kerja').hidden) hitung();
 });
 $('#form').onsubmit = e => {
   e.preventDefault();
+  $('#galat').hidden = !!gaji;
   if (!gaji) return $('#gaji').focus();
+  if (!$('#kerja').hidden) return;
   buka();
-  hitung();
+  tambahBaru();
 };
-$('#batas').addEventListener('input', hitung);
-$('#bulat').addEventListener('change', hitung);
-$('#add').onclick = () => { tambah(); hitung(); };
+function tambahBaru() {
+  const t = hariIni();
+  const r = buatEntri({ tgl: t, libur: akhirPekan(t) });
+  hitung();
+  r.querySelector('.jam').focus({ preventScroll: true });
+  r.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+$('#add').onclick = tambahBaru;
+$('#rehat').onchange = () => { if ($('#rehat').checked && !baca($('#batas').value)) $('#batas').value = '3'; hitung(); };
+$('#batas').oninput = $('#bulat').onchange = hitung;
 
+/* ---------- Aksi ---------- */
+$('#kosong').onclick = () => {
+  const lama = [...$('#rows').children];
+  $('#rows').replaceChildren(); hitung();
+  pesan('Semua lembur dihapus.', () => { $('#rows').prepend(...lama); hitung(); });
+};
+$('#salin').onclick = async () => {
+  const baris = ambil().map(({ r, tgl, jam }) => {
+    const d = tanggal(tgl);
+    return (d ? d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Tanpa tanggal')
+      + ': ' + angka(baca(jam)) + ' jam, ' + r.querySelector('.upah').textContent;
+  });
+  try {
+    await navigator.clipboard.writeText('Rincian lembur\n' + baris.join('\n') + '\nTotal: ' + $('#jumlah').textContent);
+    pesan('Rincian disalin.');
+  } catch (e) { pesan('Browser menolak akses salin. Izinkan clipboard lalu coba lagi.'); }
+};
+
+gambarBalok($('#c1'), 4, false, 1);
+gambarBalok($('#c2'), 7, true, 0);
+
+/* ---------- Muat data tersimpan ---------- */
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
   if (s && s.gaji) {
     setGaji(s.gaji);
-    if (s.batas !== undefined) $('#batas').value = s.batas;
+    if (s.batas !== undefined) {
+      $('#rehat').checked = baca(s.batas) > 0;
+      $('#batas').value = baca(s.batas) ? angka(baca(s.batas)) : '3';
+    }
     if (s.bulat !== undefined) $('#bulat').checked = s.bulat;
-    s.data.forEach(tambah);
+    (s.data || []).forEach(buatEntri);
     buka();
     hitung();
   }
